@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Social Feed</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-track { background: #1f2937; }
+        .dark ::-webkit-scrollbar-thumb { background: #4b5563; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-10 border-b border-gray-100 dark:border-gray-700">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">My Profile</h1>
+            <a href="index.html" class="text-blue-600 hover:text-blue-500 font-semibold flex items-center gap-2">
+                ← Back to Feed
+            </a>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Profile Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-100 dark:border-gray-700">
+            <div class="flex items-center gap-4 mb-6">
+                <img id="profile-avatar" src="https://via.placeholder.com/150" alt="Profile Pic" class="w-20 h-20 rounded-full object-cover">
+                <div>
+                    <h2 id="profile-name" class="text-2xl font-bold text-gray-900 dark:text-white"></h2>
+                    <p id="profile-email" class="text-gray-600 dark:text-gray-400"></p>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Your Posts</h3>
+            <div id="profile-posts-container" class="space-y-4">
+                <!-- User posts will render here -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script -->
+    <script>
+        // Get current user and posts from localStorage
+        const currentUserData = JSON.parse(localStorage.getItem('currentUser'));
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        const posts = JSON.parse(localStorage.getItem('posts') || '[]');
+        const isDarkMode = JSON.parse(localStorage.getItem('darkMode') || 'false');
+
+        const profileAvatar = document.getElementById('profile-avatar');
+        const profileName = document.getElementById('profile-name');
+        const profileEmail = document.getElementById('profile-email');
+        const profilePostsContainer = document.getElementById('profile-posts-container');
+
+        // Apply dark mode
+        if (isDarkMode) {
+            document.documentElement.classList.add('dark');
+            document.body.classList.add('dark', 'bg-gray-900');
+        }
+
+        if (!currentUserData) {
+            alert("You must be logged in to view profile!");
+            window.location.href = "index.html";
+        } else {
+            // Find current user
+            const currentUser = users.find(u => u.id === currentUserData.id);
+            
+            if (!currentUser) {
+                alert("User not found!");
+                window.location.href = "index.html";
+                return;
+            }
+
+            // Profile info
+            profileAvatar.src = currentUser.profilePic || 'https://via.placeholder.com/150';
+            profileName.textContent = currentUser.name;
+            profileEmail.textContent = currentUser.email;
+
+            // Filter posts by current user
+            const userPosts = posts.filter(p => p.userId === currentUser.id);
+
+            if(userPosts.length === 0) {
+                profilePostsContainer.innerHTML = `<p class="text-gray-500 dark:text-gray-400">You haven't posted anything yet.</p>`;
+            } else {
+                profilePostsContainer.innerHTML = '';
+                userPosts.forEach(post => {
+                    const postDiv = document.createElement('div');
+                    postDiv.className = 'bg-gray-50 dark:bg-gray-700 rounded-lg p-4 border border-gray-100 dark:border-gray-600';
+                    postDiv.innerHTML = `
+                        <p class="text-gray-800 dark:text-gray-200 mb-2">${post.text}</p>
+                        ${post.imageUrl ? `<img src="${post.imageUrl}" class="w-full max-h-64 object-cover rounded-lg mb-2" onerror="this.style.display='none'">` : ''}
+                        <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mt-2">
+                            <span>${new Date(post.timestamp).toLocaleDateString()} • ${new Date(post.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                            <span>❤ ${post.likes.length} likes</span>
+                        </div>
+                    `;
+                    profilePostsContainer.appendChild(postDiv);
+                });
+            }
+        }
+    </script>
+
+</body>
+</html>
